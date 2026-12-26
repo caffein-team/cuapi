@@ -1,0 +1,182 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Dashboard mengikuti lebar wadahnya, supaya pratinjau di homepage tetap tampil versi desktop. */
+@custom-variant lebar (@container dashboard (min-width: 961px));
+@custom-variant luas (@container dashboard (min-width: 1260px));
+
+/* Halaman publik mengikuti lebar layar. */
+@custom-variant web (@media (min-width: 901px));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-omzet: var(--omzet);
+  --color-biaya: var(--biaya);
+  --color-iklan: var(--iklan);
+  --color-rugi-lembut: var(--rugi-lembut);
+  --color-rugi-garis: var(--rugi-garis);
+  --color-awas: var(--awas);
+  --color-awas-teks: var(--awas-teks);
+  --color-awas-garis: var(--awas-garis);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-redup: var(--sidebar-redup);
+  --color-band: var(--band);
+  --color-band-foreground: var(--band-foreground);
+  --color-band-redup: var(--band-redup);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.625rem;
+  --sidebar-foreground: #ffffff;
+  --sidebar-redup: #bcd6cb;
+  --band-foreground: #ffffff;
+  --band-redup: #d3e5db;
+  --background: #f5f6f8;
+  --foreground: #16202e;
+  --card: #ffffff;
+  --card-foreground: #16202e;
+  --popover: #ffffff;
+  --popover-foreground: #16202e;
+  --primary: #0b6b4f;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f2f5;
+  --secondary-foreground: #16202e;
+  --muted: #f0f2f5;
+  --muted-foreground: #4b5768;
+  --accent: #e3f3ec;
+  --accent-foreground: #0b6b4f;
+  --destructive: #b42318;
+  --border: #d9dee5;
+  --input: #7a8798;
+  --ring: #0b6b4f;
+
+  /* Warna data: tiap warna punya satu arti. */
+  --omzet: #1d5fa8;
+  --biaya: #7f8ea3;
+  --iklan: #d97706;
+  --rugi-lembut: #fdecea;
+  --rugi-garis: #f3c9c4;
+  --awas: #fff4db;
+  --awas-teks: #7a4a00;
+  --awas-garis: #e8c886;
+
+  --sidebar: #0b3b2e;
+  --band: #0b3b2e;
+}
+
+.dark {
+  --background: #10151c;
+  --foreground: #e7ecf2;
+  --card: #18202a;
+  --card-foreground: #e7ecf2;
+  --popover: #18202a;
+  --popover-foreground: #e7ecf2;
+  --primary: #4cc79a;
+  --primary-foreground: #06231a;
+  --secondary: #1f2935;
+  --secondary-foreground: #e7ecf2;
+  --muted: #1f2935;
+  --muted-foreground: #a7b3c2;
+  --accent: #17382e;
+  --accent-foreground: #4cc79a;
+  --destructive: #ff9c91;
+  --border: #303c4a;
+  --input: #8795a8;
+  --ring: #4cc79a;
+
+  /* Warna data: tiap warna punya satu arti. */
+  --omzet: #6fb1f5;
+  --biaya: #8493a8;
+  --iklan: #f0a94a;
+  --rugi-lembut: #40201d;
+  --rugi-garis: #6e3833;
+  --awas: #3b2e12;
+  --awas-teks: #f5d48a;
+  --awas-garis: #6b5624;
+
+  --sidebar: #0b1f1a;
+  --band: #0c2c23;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground tabular-nums antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  summary,
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  :disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+@keyframes titik {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
