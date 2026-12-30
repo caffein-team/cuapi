@@ -1,37 +1,52 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { IdPlatform, KampanyeBaru, Keputusan, Profil } from "@/lib/tipe";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/lib/auth";
 import { api } from "./klien";
 
-export const useRingkasan = () => useQuery({ queryKey: ["ringkasan"], queryFn: api.ringkasan });
-export const usePerformaIklan = () => useQuery({ queryKey: ["iklan"], queryFn: api.iklan });
-export const useProduk = (id: string) => useQuery({ queryKey: ["produk", id], queryFn: () => api.produk(id) });
-export const useAgen = () => useQuery({ queryKey: ["agen"], queryFn: api.agen });
-export const useIntegrasi = () => useQuery({ queryKey: ["integrasi"], queryFn: api.integrasi });
-export const useImpor = () => useQuery({ queryKey: ["impor"], queryFn: api.impor });
-export const useProfil = () => useQuery({ queryKey: ["profil"], queryFn: api.profil });
-
-/** Setiap perubahan membalas data terbaru, jadi cache cukup diganti tanpa memuat ulang. */
-function useUbah<Masukan, Data>(kunci: string, ubah: (masukan: Masukan) => Promise<Data>) {
-  const klien = useQueryClient();
-  return useMutation({ mutationFn: ubah, onSuccess: (data) => klien.setQueryData([kunci], data) });
+/** Daftar usulan agen (dipakai badge sidebar & panel persetujuan). */
+export function useUsulan() {
+  const { boleh } = useAuth();
+  return useQuery({
+    queryKey: ["proposals"],
+    queryFn: () => api.agen.proposals(),
+    enabled: boleh("agent:use"),
+    placeholderData: keepPreviousData,
+  });
 }
 
-export const usePutuskanUsulan = () =>
-  useUbah("agen", ({ id, keputusan }: { id: string; keputusan: Keputusan }) => api.putuskanUsulan(id, keputusan));
+export function useJumlahUsulan() {
+  const kueri = useUsulan();
+  return kueri.data?.counts.pending ?? 0;
+}
 
-export const useHubungkan = () => useUbah("integrasi", (id: IdPlatform) => api.hubungkan(id));
-export const useSinkronkan = () => useUbah("integrasi", (id: IdPlatform) => api.sinkronkan(id));
-export const usePutuskanPlatform = () => useUbah("integrasi", (id: IdPlatform) => api.putuskanPlatform(id));
-export const usePasangIklan = () => useUbah("integrasi", (kampanye: KampanyeBaru) => api.pasangIklan(kampanye));
-export const useHentikanIklan = () => useUbah("integrasi", (id: string) => api.hentikanIklan(id));
+export const useAkun = () => {
+  const { boleh } = useAuth();
+  return useQuery({ queryKey: ["akun"], queryFn: api.akun.list, enabled: boleh("accounts:view") });
+};
 
-export const useUnggahLaporan = () =>
-  useUbah("impor", ({ berkas, marketplace }: { berkas: File; marketplace: string }) =>
-    api.unggahLaporan(berkas, marketplace),
-  );
-export const useSimpanHpp = () =>
-  useUbah("impor", ({ produkId, hpp }: { produkId: string; hpp: number }) => api.simpanHpp(produkId, hpp));
+export const usePaket = () => useQuery({ queryKey: ["paket"], queryFn: api.langganan.plans, staleTime: 5 * 60_000 });
 
-export const useSimpanProfil = () => useUbah("profil", (profil: Profil) => api.simpanProfil(profil));
+export const useLangganan = () => {
+  const { boleh } = useAuth();
+  return useQuery({ queryKey: ["langganan"], queryFn: api.langganan.subscription, enabled: boleh("billing:manage") });
+};
+
+export const useTim = () => {
+  const { boleh } = useAuth();
+  return useQuery({ queryKey: ["tim"], queryFn: api.tim.list, enabled: boleh("team:manage") });
+};
+
+export const useLaporan = () => {
+  const { boleh } = useAuth();
+  return useQuery({ queryKey: ["laporan"], queryFn: api.laporan.list, enabled: boleh("reports:view") });
+};
+
+export const useRingkasan = (filter: { from: string; to: string; platform?: string }, aktif = true) => {
+  const { boleh } = useAuth();
+  return useQuery({
+    queryKey: ["ringkasan", filter.from, filter.to, filter.platform ?? "all"],
+    queryFn: () => api.dashboard.summary(filter),
+    enabled: aktif && boleh("dashboard:view"),
+  });
+};

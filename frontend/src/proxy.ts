@@ -1,19 +1,34 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
-import { adaClerk } from "@/lib/konfigurasi";
+import { NextResponse, type NextRequest } from "next/server";
 
-const perluLogin = createRouteMatcher(["/dashboard(.*)"]);
+const KUNCI_TOKEN = "cuapi_token";
+const RUTE_TAMU = ["/masuk", "/daftar", "/verifikasi"];
 
-/** Hanya menjaga halaman. Backend tetap wajib memeriksa token di setiap request API. */
-export default adaClerk
-  ? clerkMiddleware(
-      async (auth, request) => {
-        if (perluLogin(request)) await auth.protect();
-      },
-      { signInUrl: "/masuk", signUpUrl: "/daftar" },
-    )
-  : () => NextResponse.next();
+/**
+ * Penjaga rute ringan berbasis cookie. Ini hanya untuk kenyamanan navigasi:
+ * otorisasi sebenarnya tetap diperiksa backend di setiap permintaan API.
+ */
+export function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const adaToken = Boolean(request.cookies.get(KUNCI_TOKEN)?.value);
+  const rutePrivat = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+
+  if (rutePrivat && !adaToken) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/masuk";
+    url.search = `?next=${encodeURIComponent(pathname + search)}`;
+    return NextResponse.redirect(url);
+  }
+
+  if (RUTE_TAMU.includes(pathname) && adaToken) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
+  return NextResponse.next();
+}
 
 export const config = {
-  matcher: ["/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)", "/(api|trpc)(.*)"],
+  matcher: ["/dashboard", "/dashboard/:path*", "/masuk", "/daftar", "/verifikasi"],
 };

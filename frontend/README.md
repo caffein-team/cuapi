@@ -1,66 +1,21 @@
-# Cuapi Frontend
+# Cuapi Web
 
-Tampilan web Cuapi: homepage, harga, tentang, dan dashboard laba untuk penjual di Shopee, Tokopedia, dan TikTok Shop.
+Dari `frontend`, jalankan `npm ci` lalu `npm run dev`. Buka http://localhost:3000. Jalankan [API](../backend/README.md) untuk autentikasi dan data dashboard. Akun demo tercantum di [panduan utama](../README.md).
 
-Dibuat dengan Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, Lucide, TanStack Query, TanStack Table, Recharts, dan Clerk.
+## Konfigurasi dan pengujian
 
-## Menjalankan
+Gunakan `.env` (contoh di `.env.example`) untuk mengganti alamat API (`NEXT_PUBLIC_API_URL`, termasuk `/api`) atau mengaktifkan Google (`NEXT_PUBLIC_GOOGLE_CLIENT_ID`). Jika ada, `.env.local` lebih diutamakan. Daftarkan origin web pada klien OAuth Google dan samakan ID dengan `GOOGLE_CLIENT_ID` di API. Semua variabel `NEXT_PUBLIC_*` masuk ke kode browser saat build. Pengguna mengatur Gemini di **Profil → Agen AI**. Simpan rahasia layanan hanya di backend.
 
-```bash
-npm install
-npm run dev
-```
+- `npm run lint`: ESLint.
+- `npx tsc --noEmit`: pemeriksaan tipe.
+- `npm run build` lalu `npm start`: build dan jalankan versi produksi. Bangun ulang setelah mengganti variabel publik.
 
-Buka http://localhost:3000. Tanpa pengaturan apa pun, aplikasi memakai data contoh dan login nonaktif.
+## Peta kode
 
-## Variabel lingkungan
-
-Buat berkas `.env.local` di folder ini.
-
-| Nama | Isi | Kalau kosong |
-|---|---|---|
-| `NEXT_PUBLIC_API_URL` | Alamat backend Express, misalnya `http://localhost:4000/api` | Memakai data contoh |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Publishable key dari dashboard Clerk | Login nonaktif, dashboard terbuka |
-| `CLERK_SECRET_KEY` | Secret key dari dashboard Clerk | Wajib kalau publishable key diisi |
-
-Jalankan ulang `npm run dev` setelah mengubahnya. Jangan commit `.env.local`.
-
-## Susunan folder
-
-| Folder | Isi |
-|---|---|
-| `src/app/(situs)` | Homepage, harga, tentang |
-| `src/app/dashboard` | Halaman dashboard |
-| `src/app/masuk`, `src/app/daftar` | Halaman Clerk |
-| `src/components/ui` | Komponen shadcn/ui yang sudah disesuaikan |
-| `src/components/bersama` | Komponen yang dipakai situs dan dashboard |
-| `src/lib/tipe.ts` | Bentuk data antara frontend dan backend |
-| `src/lib/api/klien.ts` | Semua pemanggilan API |
-| `src/lib/api/contoh.ts`, `tiruan.ts` | Data contoh dan backend tiruan |
-| `src/proxy.ts` | Penjaga halaman `/dashboard` lewat Clerk |
-
-Warna dan tema ada di `src/app/globals.css`. Dashboard memakai varian `lebar:` dan `luas:` yang mengikuti lebar wadahnya. Halaman publik memakai varian `web:` yang mengikuti lebar layar.
-
-## Endpoint yang dibutuhkan
-
-Bentuk JSON-nya ada di `src/lib/tipe.ts`. Nilai uang memakai rupiah utuh. Kalau gagal, balas status 4xx atau 5xx dengan `{ "pesan": "..." }`. Setiap request membawa header `Authorization: Bearer <token Clerk>` dan backend wajib memeriksanya.
-
-| Metode | Jalur | Isi request | Balasan |
-|---|---|---|---|
-| GET | `/ringkasan` | | `Ringkasan` |
-| GET | `/iklan` | | `PerformaIklan` |
-| GET | `/produk/:id` | | `DetailProduk` |
-| PUT | `/produk/:id/hpp` | `{ hpp }` | `DataImpor` |
-| GET | `/agen` | | `DataAgen` |
-| POST | `/agen/pesan` | `{ pesan }` | `JawabanAgen` |
-| POST | `/usulan/:id/keputusan` | `{ keputusan }` | `DataAgen` |
-| GET | `/integrasi` | | `DataIntegrasi` |
-| POST | `/integrasi/:platform` | | `DataIntegrasi` |
-| POST | `/integrasi/:platform/sinkron` | | `DataIntegrasi` |
-| DELETE | `/integrasi/:platform` | | `DataIntegrasi` |
-| POST | `/kampanye` | `KampanyeBaru` | `DataIntegrasi` |
-| POST | `/kampanye/:id/hentikan` | | `DataIntegrasi` |
-| GET | `/laporan` | | `DataImpor` |
-| POST | `/laporan` | FormData `berkas`, `marketplace` | `DataImpor` |
-| GET | `/profil` | | `DataProfil` |
-| PUT | `/profil` | `Profil` | `DataProfil` |
+- `src/app/(situs)`: beranda, harga, dan tentang. `src/components/auth`: masuk, pendaftaran, dan verifikasi OTP.
+- `src/app/dashboard` dan `src/components/dashboard`: ringkasan, akun, kampanye, agen, laporan, tim, langganan, dan profil.
+- Setiap halaman menampilkan paling banyak satu tabel. `navigasi-bagian.tsx` menghubungkan halaman terkait. Ringkasan memisahkan performa, riwayat, temuan, dan kampanye teratas. Parameter URL `periode`, `platform`, dan `kampanye` mempertahankan filter saat berpindah bagian. Di detail laporan, `bagian` memilih satu bagian dan ekspor tetap berisi seluruh laporan.
+- `src/lib/api/klien.ts`, `hooks.ts`, dan `src/lib/tipe.ts`: permintaan HTTP, cache TanStack Query, dan kontrak respons.
+- `src/lib/auth.tsx` menyimpan JWT di localStorage dan cookie yang dapat dibaca JavaScript. `src/proxy.ts` memeriksa keberadaan cookie untuk navigasi. Backend memvalidasi JWT dan izin setiap permintaan. Untuk produksi, pertimbangkan sesi berbasis cookie HttpOnly dengan perlindungan CSRF.
+- `src/app/globals.css`: warna tema terang/gelap dan varian lebar layar.
+- `src/components/bersama/tabel.tsx`: `DataTable` berbasis TanStack React Table v9 dan shadcn/ui. `nilai` menyediakan nilai mentah untuk pengurutan dan pencarian, `isi` mengatur tampilan, dan `lebarMinimum` menentukan kolom yang tampil otomatis. Pencarian, filter, dan paginasi berlaku pada data yang dimuat dari API. Pilihan bertahan antarhalaman dan direset saat filter berubah. Hapus massal hanya tersedia jika halaman menyediakan `hapus`; API memeriksa izin setiap ID.

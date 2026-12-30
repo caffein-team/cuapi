@@ -1,0 +1,41 @@
+{
+  "name": "cuapi-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cuapi backend - multi-tenant ads intelligence SaaS (NestJS + Drizzle + SQLite)",
+  "scripts": {
+    "test": "npm run build && node smoke.mjs && node integrations.mjs",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "start:dev": "tsc -p tsconfig.json && node dist/main.js",
+    "dev": "tsc -p tsconfig.json && node dist/main.js",
+    "seed": "tsx src/db/seed-cli.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/config": "^12.1.2",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/jwt": "^12.0.6",
+    "@nestjs/platform-express": "^12.7.6",
+    "better-sqlite3": "^13.2.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "drizzle-orm": "^0.45.4",
+    "google-auth-library": "^11.4.1",
+    "nodemailer": "^11.4.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.1.0",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "smtp-server": "^3.23.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

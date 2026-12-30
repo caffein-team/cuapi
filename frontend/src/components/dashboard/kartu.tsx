@@ -7,14 +7,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
 export function Kartu({ className, ...props }: React.ComponentProps<typeof Card>) {
-  return <Card className={cn("min-w-0 px-(--card-spacing)", className)} {...props} />;
+  return <Card size="sm" className={cn("min-w-0 px-(--card-spacing)", className)} {...props} />;
 }
 
 export function JudulKartu({ judul, keterangan }: { judul: string; keterangan?: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <h2 className="text-[17px] leading-6 font-semibold">{judul}</h2>
-      {keterangan && <p className="text-muted-foreground">{keterangan}</p>}
+      <h2 className="text-base font-semibold tracking-tight">{judul}</h2>
+      {keterangan && <p className="text-[13px] text-muted-foreground">{keterangan}</p>}
     </div>
   );
 }
@@ -77,6 +77,37 @@ export function GagalMuat({ pesan, ulangi, children }: { pesan: string; ulangi: 
       </div>
     </Kartu>
   );
+}
+
+export function Kosong({
+  ikon,
+  judul,
+  keterangan,
+  aksi,
+  className,
+}: {
+  ikon?: ReactNode;
+  judul: string;
+  keterangan?: string;
+  aksi?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex flex-col items-center gap-2.5 rounded-[10px] border border-dashed bg-card/70 px-6 py-9 text-center", className)}>
+      {ikon && (
+        <span aria-hidden="true" className="inline-flex size-11 items-center justify-center rounded-full bg-accent text-accent-foreground">
+          {ikon}
+        </span>
+      )}
+      <h3 className="text-base leading-6 font-semibold">{judul}</h3>
+      {keterangan && <p className="max-w-[460px] text-sm leading-5 text-muted-foreground">{keterangan}</p>}
+      {aksi && <div className="flex flex-wrap justify-center gap-2 pt-1.5">{aksi}</div>}
+    </div>
+  );
+}
+
+export function MenampilkanKesalahan({ pesan, ulangi }: { pesan: string; ulangi: () => void }) {
+  return <GagalMuat pesan={pesan} ulangi={ulangi} />;
 }
 
 /** Menampilkan keadaan memuat atau gagal, lalu isi halaman saat datanya siap. */

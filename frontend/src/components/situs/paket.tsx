@@ -1,59 +1,101 @@
+import { Check, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { angka, rupiah } from "@/lib/format";
+import { tautanDaftarPaket } from "@/lib/paket";
+import type { BillingCycle, Paket } from "@/lib/tipe";
 import { cn } from "@/lib/utils";
-import { DaftarCentang } from "./potongan";
 
-export type HargaToko = { harga: string; per: string; keterangan: string };
-
-const GRATIS = ["1 marketplace", "Sampai 10 produk", "Laba per produk dan simulasi harga", "20 pertanyaan ke Agen Cuapi per bulan"];
-const TOKO = [
-  "3 marketplace: Shopee, Tokopedia, TikTok Shop",
-  "Sampai 500 produk",
-  "Performa iklan per marketplace",
-  "300 pertanyaan ke Agen Cuapi per bulan",
-  "Usulan anggaran dan catatan persetujuan",
-  "Pasang iklan ke Google, Meta, dan TikTok Ads",
-];
-
-function Paket({ nama, untuk, harga, per, keterangan, isi, utama }: HargaToko & { nama: string; untuk: string; isi: string[]; utama?: boolean }) {
-  const redup = utama ? "text-band-redup" : "text-muted-foreground";
-  return (
-    <section
-      aria-label={`Paket ${nama}`}
-      className={cn("flex min-w-0 flex-col gap-[22px] rounded-[10px] border p-6 web:p-8", utama ? "border-band bg-band text-band-foreground [--ring:#ffffff]" : "bg-card")}
-    >
-      <div className="flex flex-col gap-1">
-        <h3 className="text-[22px] leading-[30px] font-semibold">{nama}</h3>
-        <p className={redup}>{untuk}</p>
-      </div>
-      <div>
-        <p className="text-[40px] leading-12 font-bold tracking-[-0.02em]">
-          {harga}
-          <span className={cn("text-base font-medium tracking-normal", redup)}> {per}</span>
-        </p>
-        <p className={cn("min-h-6", redup)}>{keterangan}</p>
-      </div>
-      <DaftarCentang isi={isi} className={utama ? "text-[#6fdcb0]" : undefined} />
-      <Button asChild size="lg" variant={utama ? "default" : "outline"} className={cn("mt-auto", utama && "border-white bg-white text-[#0b3b2e] hover:bg-white/90")}>
-        <Link href="/dashboard">Coba paket {nama}</Link>
-      </Button>
-    </section>
-  );
+function keteranganHarga(p: Paket, siklus: BillingCycle): { per: string; catatan: string } {
+  if (p.priceMonthly === 0) {
+    return { per: "per bulan", catatan: "Gratis selamanya. Tanpa kartu kredit." };
+  }
+  if (siklus === "yearly") {
+    return {
+      per: "per tahun",
+      catatan: `Setara ${rupiah(Math.round(p.priceYearly / 12))} per bulan, ditagih setahun sekali.`,
+    };
+  }
+  return {
+    per: "per bulan",
+    catatan: `Atau ${rupiah(p.priceYearly)} per tahun — hemat 2 bulan.`,
+  };
 }
 
-export function DuaPaket({ toko }: { toko: HargaToko }) {
+/** Tiga kartu paket (Gratis, Profesional, Enterprise) dengan tautan pendaftaran. */
+export function TigaPaket({ paket, siklus }: { paket: Paket[]; siklus: BillingCycle }) {
   return (
-    <div className="grid gap-5 web:grid-cols-2">
-      <Paket nama="Gratis" untuk="Untuk mulai mengecek satu toko." harga="Rp0" per="/ bulan" keterangan="Tanpa batas waktu." isi={GRATIS} />
-      <Paket nama="Toko" untuk="Untuk toko yang jualan dan beriklan di beberapa tempat." {...toko} isi={TOKO} utama />
+    <div className="grid items-stretch gap-5 web:grid-cols-3">
+      {paket.map((p) => {
+        const utama = Boolean(p.popular);
+        const harga = siklus === "yearly" ? p.priceYearly : p.priceMonthly;
+        const { per, catatan } = keteranganHarga(p, siklus);
+        const redup = utama ? "text-band-redup" : "text-muted-foreground";
+        return (
+          <section
+            key={p.id}
+            aria-label={`Paket ${p.name}`}
+            className={cn(
+              "flex min-w-0 flex-col gap-5 rounded-[14px] border p-6 web:p-7",
+              utama ? "border-band bg-band text-band-foreground [--ring:#ffffff] web:-my-2 web:py-9" : "bg-card",
+            )}
+          >
+            <div className="flex flex-col gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-[22px] leading-[30px] font-semibold">{p.name}</h3>
+                {utama && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[12px] leading-4 font-semibold text-white">
+                    <Sparkles aria-hidden="true" className="size-3.5" />
+                    Paling populer
+                  </span>
+                )}
+              </div>
+              <p className={cn("min-h-12 text-[15px] leading-[23px]", redup)}>{p.tagline}</p>
+            </div>
+
+            <div>
+              <p className="text-[38px] leading-[46px] font-bold tracking-[-0.02em] whitespace-nowrap">{rupiah(harga)}</p>
+              <p className={cn("text-sm leading-[21px] font-medium", redup)}>{per}</p>
+              <p className={cn("mt-1 min-h-6 text-sm leading-[21px]", redup)}>{catatan}</p>
+            </div>
+
+            <p className={cn("rounded-lg px-3 py-2.5 text-sm leading-5", utama ? "bg-white/10" : "bg-muted")}>
+              Hingga <strong className="font-semibold">{p.limits.accounts} akun iklan</strong>,{" "}
+              <strong className="font-semibold">{p.limits.staff} anggota tim</strong>, dan{" "}
+              <strong className="font-semibold">{angka(p.limits.aiMessages)} pesan agen AI</strong> per bulan.
+            </p>
+
+            <ul className="flex flex-col gap-2.5">
+              {p.features.map((f) => (
+                <li key={f} className="flex gap-2.5 text-[15px] leading-[23px]">
+                  <Check aria-hidden="true" className={cn("mt-[3px] size-[18px] shrink-0", utama ? "text-[#6fdcb0]" : "text-primary")} />
+                  <span>{f}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-auto pt-2">
+              <Button
+                asChild
+                size="lg"
+                variant={utama ? "default" : "outline"}
+                className={cn("w-full", utama && "border-white bg-white text-[#0b3b2e] hover:bg-white/90")}
+              >
+                <Link href={tautanDaftarPaket(p.id, siklus)}>{p.id === "free" ? "Mulai gratis" : `Pilih ${p.name}`}</Link>
+              </Button>
+            </div>
+          </section>
+        );
+      })}
     </div>
   );
 }
 
 export function CatatanHarga() {
   return (
-    <p className="max-w-[640px] text-sm leading-[21px] text-muted-foreground">
-      Harga rencana, bisa berubah sebelum rilis. Pembayaran belum dibuka, jadi semua fitur bisa dicoba dulu dengan data contoh.
+    <p className="max-w-[660px] text-sm leading-[21px] text-muted-foreground">
+      Harga dalam Rupiah. Pembayaran tahunan setara harga 10 bulan. Tagihan dibuat lewat Xendit dan paket aktif otomatis setelah pembayaran
+      terkonfirmasi.
     </p>
   );
 }

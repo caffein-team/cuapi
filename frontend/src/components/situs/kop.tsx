@@ -1,85 +1,53 @@
 "use client";
 
-import { Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 import { Logo } from "@/components/bersama/logo";
 import { TombolTema } from "@/components/bersama/tombol-tema";
 import { Button } from "@/components/ui/button";
+import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from "@/components/ui/navigation-menu";
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { WADAH } from "./potongan";
 
-const MENU = [
-  { tujuan: "/", nama: "Beranda" },
-  { tujuan: "/harga", nama: "Harga" },
-  { tujuan: "/tentang", nama: "Tentang" },
-];
+const menu = [["/", "Beranda"], ["/harga", "Harga"], ["/tentang", "Tentang"]];
 
 export function KopSitus() {
   const jalur = usePathname();
-  const [buka, setBuka] = useState(false);
-  const tutup = () => setBuka(false);
-
-  const tautan = MENU.map(({ tujuan, nama }) => {
-    const kini = jalur === tujuan;
-    return (
-      <Link
-        key={tujuan}
-        href={tujuan}
-        onClick={tutup}
-        aria-current={kini ? "page" : undefined}
-        className={cn(
-          "flex min-h-11 items-center rounded-lg px-3.5",
-          kini ? "bg-accent font-semibold text-primary" : "font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
-        )}
-      >
-        {nama}
-      </Link>
-    );
-  });
-  const aksi = (
-    <>
-      <Button asChild variant="outline">
-        <Link href="/masuk">Masuk</Link>
-      </Button>
-      <Button asChild>
-        <Link href="/dashboard">Coba data contoh</Link>
-      </Button>
-    </>
-  );
-
+  const { user } = useAuth();
+  const akun = user ? [["/dashboard", "Buka dashboard"]] : [["/masuk", "Masuk"], ["/daftar", "Daftar gratis"]];
   return (
-    <header className="border-b bg-card text-[15px] leading-[22px]">
-      <a href="#isi" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-3">
-        Langsung ke isi
-      </a>
-      <div className={cn(WADAH, "flex min-h-18 items-center gap-4")}>
-        <Link href="/" aria-label="Cuapi, ke beranda" className="inline-flex min-h-11 items-center rounded-lg">
-          <Logo />
-        </Link>
-        <nav aria-label="Menu situs" className="ml-3 hidden gap-1 web:flex">{tautan}</nav>
+    <header className="border-b bg-background">
+      <a href="#isi" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-card focus:p-3">Langsung ke isi</a>
+      <div className={cn(WADAH, "flex h-16 items-center gap-6")}>
+        <Link href="/" aria-label="Cuapi, ke beranda"><Logo /></Link>
+        <NavigationMenu aria-label="Menu situs" className="hidden md:flex">
+          <NavigationMenuList>
+            {menu.map(([href, nama]) => (
+              <NavigationMenuItem key={href}>
+                <NavigationMenuLink asChild active={jalur === href || jalur.startsWith(`${href}/`)}><Link href={href}>{nama}</Link></NavigationMenuLink>
+              </NavigationMenuItem>
+            ))}
+          </NavigationMenuList>
+        </NavigationMenu>
         <div className="ml-auto flex items-center gap-2">
-          <TombolTema ringkas />
-          <span className="hidden gap-2 web:flex">{aksi}</span>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            aria-expanded={buka}
-            aria-controls="menu-hp"
-            aria-label={buka ? "Tutup menu" : "Buka menu"}
-            onClick={() => setBuka(!buka)}
-            className="web:hidden"
-          >
-            {buka ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          </Button>
+          <TombolTema />
+          {akun.map(([href, nama]) => <Button asChild key={href} variant={href === "/masuk" ? "ghost" : "default"} className="hidden md:inline-flex"><Link href={href}>{nama}</Link></Button>)}
+          <Sheet>
+            <SheetTrigger asChild><Button size="icon" variant="ghost" className="md:hidden" aria-label="Buka menu"><Menu /></Button></SheetTrigger>
+            <SheetContent aria-describedby={undefined}>
+              <SheetHeader><SheetTitle>Menu Cuapi</SheetTitle></SheetHeader>
+              <nav className="flex flex-col gap-1 px-4">
+                {[...menu, ...akun].map(([href, nama]) => (
+                  <SheetClose asChild key={href}><Button asChild variant={jalur === href ? "secondary" : "ghost"} className="justify-start"><Link href={href}>{nama}</Link></Button></SheetClose>
+                ))}
+              </nav>
+            </SheetContent>
+          </Sheet>
         </div>
       </div>
-      <nav id="menu-hp" aria-label="Menu situs" hidden={!buka} className="border-t px-4 pt-2 pb-4 web:hidden">
-        <div className="flex flex-col gap-1">{tautan}</div>
-        <div className="grid grid-cols-2 gap-2 pt-2">{aksi}</div>
-      </nav>
     </header>
   );
 }

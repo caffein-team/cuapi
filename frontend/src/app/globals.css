@@ -42,7 +42,12 @@
   --color-awas-garis: var(--awas-garis);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-redup: var(--sidebar-redup);
+  --color-sidebar-primary: var(--primary);
+  --color-sidebar-primary-foreground: var(--primary-foreground);
+  --color-sidebar-accent: var(--accent);
+  --color-sidebar-accent-foreground: var(--accent-foreground);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-ring: var(--ring);
   --color-band: var(--band);
   --color-band-foreground: var(--band-foreground);
   --color-band-redup: var(--band-redup);
@@ -57,27 +62,26 @@
 
 :root {
   --radius: 0.625rem;
-  --sidebar-foreground: #ffffff;
-  --sidebar-redup: #bcd6cb;
+  --sidebar-foreground: var(--foreground);
   --band-foreground: #ffffff;
   --band-redup: #d3e5db;
-  --background: #f5f6f8;
-  --foreground: #16202e;
+  --background: #ffffff;
+  --foreground: #18181b;
   --card: #ffffff;
-  --card-foreground: #16202e;
+  --card-foreground: var(--foreground);
   --popover: #ffffff;
   --popover-foreground: #16202e;
   --primary: #0b6b4f;
   --primary-foreground: #ffffff;
-  --secondary: #f0f2f5;
-  --secondary-foreground: #16202e;
-  --muted: #f0f2f5;
-  --muted-foreground: #4b5768;
+  --secondary: #f4f4f5;
+  --secondary-foreground: var(--foreground);
+  --muted: #f4f4f5;
+  --muted-foreground: #66666e;
   --accent: #e3f3ec;
   --accent-foreground: #0b6b4f;
   --destructive: #b42318;
-  --border: #d9dee5;
-  --input: #7a8798;
+  --border: #e4e4e7;
+  --input: var(--border);
   --ring: #0b6b4f;
 
   /* Warna data: tiap warna punya satu arti. */
@@ -90,28 +94,28 @@
   --awas-teks: #7a4a00;
   --awas-garis: #e8c886;
 
-  --sidebar: #0b3b2e;
+  --sidebar: #fafafa;
   --band: #0b3b2e;
 }
 
 .dark {
-  --background: #10151c;
-  --foreground: #e7ecf2;
-  --card: #18202a;
-  --card-foreground: #e7ecf2;
-  --popover: #18202a;
-  --popover-foreground: #e7ecf2;
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #18181b;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
   --primary: #4cc79a;
   --primary-foreground: #06231a;
-  --secondary: #1f2935;
-  --secondary-foreground: #e7ecf2;
-  --muted: #1f2935;
-  --muted-foreground: #a7b3c2;
+  --secondary: #27272a;
+  --secondary-foreground: var(--foreground);
+  --muted: #27272a;
+  --muted-foreground: #a1a1aa;
   --accent: #17382e;
   --accent-foreground: #4cc79a;
   --destructive: #ff9c91;
-  --border: #303c4a;
-  --input: #8795a8;
+  --border: #ffffff1a;
+  --input: #ffffff26;
   --ring: #4cc79a;
 
   /* Warna data: tiap warna punya satu arti. */
@@ -124,7 +128,7 @@
   --awas-teks: #f5d48a;
   --awas-garis: #6b5624;
 
-  --sidebar: #0b1f1a;
+  --sidebar: #18181b;
   --band: #0c2c23;
 }
 
@@ -148,8 +152,8 @@
   :disabled {
     cursor: not-allowed;
   }
-  :focus-visible {
-    outline: 3px solid var(--ring);
+  :where(a, button, summary):not([data-slot]):focus-visible {
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
   summary::-webkit-details-marker {

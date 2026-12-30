@@ -1,25 +1,24 @@
 import Link from "next/link";
-import { cn } from "@/lib/utils";
 import { WADAH } from "./potongan";
 
-const TAUTAN = [
+const TAUTAN: [string, string][] = [
   ["/", "Beranda"],
-  ["/dashboard", "Dashboard contoh"],
   ["/harga", "Harga"],
-  ["/dashboard/agen", "Tanya Agen"],
   ["/tentang", "Tentang"],
-  ["/dashboard/integrasi", "Integrasi"],
+  ["/masuk", "Masuk"],
+  ["/daftar", "Daftar gratis"],
 ];
 
 export function KakiSitus() {
   return (
     <footer className="bg-band text-[15px] leading-[23px] text-band-foreground [--ring:#ffffff]">
-      <div className={cn(WADAH, "flex flex-col gap-8 pt-12 pb-8")}>
+      <div className={WADAH + " flex flex-col gap-8 pt-12 pb-8"}>
         <div className="flex flex-col justify-between gap-6 web:flex-row web:gap-12">
-          <div className="flex max-w-[460px] flex-col gap-3">
+          <div className="flex max-w-[520px] flex-col gap-3">
             <p className="text-2xl leading-8 font-bold">Cuapi</p>
             <p className="text-band-redup">
-              Hitung laba bersih toko dari Shopee, Tokopedia, dan TikTok Shop, lalu tinjau usulan iklannya sebelum diterapkan.
+              Satu dashboard untuk metrik Meta Ads, Google Ads, dan TikTok Ads. Agen AI menganalisis performa dan mengusulkan tindakan —
+              Anda yang memutuskan.
             </p>
           </div>
           <nav aria-label="Tautan kaki" className="grid grid-cols-[repeat(2,max-content)] gap-x-14">
@@ -31,8 +30,8 @@ export function KakiSitus() {
           </nav>
         </div>
         <p className="border-t border-white/22 pt-5 text-[13px] leading-5 text-band-redup">
-          Prototipe hackathon 2026. Semua angka memakai data contoh. Shopee, Tokopedia, dan TikTok Shop adalah merek milik pemiliknya
-          masing-masing, dan Cuapi tidak berafiliasi dengan mereka.
+          Cuapi adalah proyek kompetisi pengembangan perangkat lunak. Meta Ads, Google Ads, dan TikTok Ads adalah merek milik pemiliknya
+          masing-masing; Cuapi tidak berafiliasi dengan mereka. Saat mode demo aktif, angka dashboard berasal dari data contoh.
         </p>
       </div>
     </footer>

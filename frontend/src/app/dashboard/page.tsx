@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HalamanRingkasan } from "@/components/dashboard/halaman-ringkasan";
+import { HalamanRingkasan } from "@/components/dashboard/ringkasan";
 
 export const metadata: Metadata = { title: "Ringkasan" };
 
